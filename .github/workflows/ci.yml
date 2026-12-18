@@ -1,0 +1,61 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify MCP server & SQLite FTS5 database
+        run: |
+          python - <<'EOF'
+          from src.server import (
+              list_webex_cc_domains,
+              list_webex_cc_categories,
+              search_webex_cc_api_docs,
+              get_webex_cc_endpoint_schema,
+              get_webex_cc_env_status,
+              call_webex_cc_api,
+          )
+
+          domains = list_webex_cc_domains()
+          assert len(domains) == 8, f"Expected 8 domains, got {len(domains)}"
+          total = sum(d["total_endpoints"] for d in domains)
+          assert total > 0, "Expected indexed endpoints > 0"
+
+          cats = list_webex_cc_categories("configuration")
+          assert len(cats) > 0, "Expected configuration categories > 0"
+
+          results = search_webex_cc_api_docs("agent profile", domain="configuration", limit=5)
+          assert len(results) > 0, "Expected search results"
+
+          schema = get_webex_cc_endpoint_schema(results[0]["section_number"], domain="configuration")
+          assert "error" not in schema and len(schema["full_markdown_content"]) > 50
+
+          status = get_webex_cc_env_status()
+          assert status["token_configured"] is False
+
+          no_tok = call_webex_cc_api("GET", "/organization/{orgid}/agent-profile")
+          assert "error" in no_tok
+
+          print(f"CI OK: {len(domains)} domains, {total} endpoints verified.")
+          EOF

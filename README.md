@@ -195,6 +195,19 @@ This repository includes an official **Agent Skill** in `agent-skills/webex-cc-a
 
 ---
 
+## 👨‍💻 Author & Credits
+
+Created by **Tomas Alejandro Gomez Restrepo**.
+
+---
+
+## 🤝 Contributing & Security
+
+- Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a Pull Request.
+- To report security vulnerabilities privately, please follow [SECURITY.md](SECURITY.md).
+
+---
+
 ## 📄 License
 
 This project is licensed under the **[MIT License](LICENSE)**.
